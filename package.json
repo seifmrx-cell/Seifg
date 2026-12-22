@@ -1,12 +1,9 @@
+
 {
   "name": "seif-ai",
   "version": "1.0.0",
-  "type": "module",
+  "type": "commonjs",
   "scripts": {
     "start": "node index.js"
-  },
-  "dependencies": {
-    "grammy": "^1.35.0",
-    "@google/genai": "^1.0.0"
   }
 }
