@@ -84,7 +84,7 @@ async function main() {
         );
       }
     } catch (error) {
-      console.error('Message error:', error);
+      console.error('MESSAGE ERROR FULL:', error.stack || error);
 
       await telegram.sendMessage(
         chatId,
