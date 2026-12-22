@@ -1,5 +1,4 @@
 
-
 'use strict';
 
 const { loadConfig } = require('./config');
@@ -12,23 +11,33 @@ async function main() {
   const config = loadConfig();
 
   const telegram = createTelegram({
-  token: config.telegramToken,
-  webhookSecret: config.webhookSecret
-});
+    token: config.telegramToken,
+    webhookSecret: config.webhookSecret
+  });
+
   const gemini = createGemini(config);
 
   console.log('Seif AI starting...');
 
   // Verify Telegram connection
   const me = await telegram.call('getMe');
-  console.log(`Connected as @${me.username}`);
+  console.log('Connected as @' + me.username);
 
-  await telegram.startPolling(async (update) => {
-  const message = update.message;
-  if (!message) return;
-      const chatId = message.chat.id;
-      const text = message.text || '';
+  // Start receiving Telegram updates
+  telegram.startPolling(async (update) => {
+    const message = update.message;
 
+    if (!message || !message.chat) {
+      return;
+    }
+
+    const chatId = message.chat.id;
+    const text = (message.text || '').trim();
+
+    try {
+      await telegram.sendTyping(chatId);
+
+      // Start and help
       if (text === '/start' || text === '/help') {
         await telegram.sendMessage(
           chatId,
@@ -37,8 +46,10 @@ async function main() {
         return;
       }
 
+      // Account status
       if (text === '/status') {
         const state = await store.readState(chatId);
+
         await telegram.sendMessage(
           chatId,
           reply.statusText(state)
@@ -46,8 +57,10 @@ async function main() {
         return;
       }
 
+      // Today's total
       if (text === '/total') {
         const state = await store.readState(chatId);
+
         await telegram.sendMessage(
           chatId,
           reply.dailyTotal(state)
@@ -55,24 +68,48 @@ async function main() {
         return;
       }
 
-      if (text) {
-        const result = await gemini.classify(text);
+      // Empty message
+      if (!text && !message.photo) {
         await telegram.sendMessage(
           chatId,
-          `تم استلام رسالتك.\nنوع الأمر: ${result.intent || 'غير محدد'}`
+          'ابعت رسالة نصية أو صورة تحويل.'
         );
         return;
       }
 
-      await telegram.sendMessage(
-        chatId,
-        'وصلتني الرسالة. ابعت /help لمعرفة الأوامر.'
-      );
+      // Text classification
+      if (text) {
+        const result = await gemini.classify(text);
+
+        await telegram.sendMessage(
+          chatId,
+          'تم استلام رسالتك.\nنوع الأمر: ' +
+          (result.intent || 'غير محدد')
+        );
+        return;
+      }
+
+      // Image handling will be added after verifying
+      // the exact Gemini receipt-reading interface.
+      if (message.photo) {
+        await telegram.sendMessage(
+          chatId,
+          'وصلت الصورة. معالجة التحويلات لم تُفعّل بعد.'
+        );
+        return;
+      }
 
     } catch (error) {
       console.error('Message error:', error);
+
+      await telegram.sendMessage(
+        chatId,
+        'حصل خطأ أثناء معالجة الرسالة. راجع Logs.'
+      ).catch(() => {});
     }
   });
+
+  console.log('Telegram polling started.');
 }
 
 main().catch((error) => {
