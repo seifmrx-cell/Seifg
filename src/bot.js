@@ -2,6 +2,18 @@
 'use strict';
 const http = require('node:http');
 const { loadConfig } = require('./config');
+const port = Number(process.env.PORT) || 3000;
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, {
+    'Content-Type': 'text/plain'
+  });
+  res.end('Seif AI Bot is running');
+});
+
+server.listen(port, '0.0.0.0', () => {
+  console.log('Server listening on port ' + port);
+});
 const { createTelegram } = require('./telegram');
 const { createGemini } = require('./gemini');
 const store = require('./store');
