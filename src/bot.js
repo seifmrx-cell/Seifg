@@ -11,7 +11,10 @@ const reply = require('./reply');
 async function main() {
   const config = loadConfig();
 
-  const telegram = createTelegram(config);
+  const telegram = createTelegram({
+  token: config.telegramToken,
+  webhookSecret: config.webhookSecret
+});
   const gemini = createGemini(config);
 
   console.log('Seif AI starting...');
