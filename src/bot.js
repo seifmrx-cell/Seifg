@@ -62,7 +62,7 @@ async function main() {
 
       if (text === '/total') {
         const state = await store.readState(chatId);
-        await telegram.sendMessage(chatId, reply.dailyTotal(state));
+        await telegram.sendMessage(chatId, reply.helpText);
         return;
       }
 
