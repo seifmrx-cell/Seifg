@@ -17,7 +17,7 @@ async function main() {
   console.log('Seif AI starting...');
 
   // Verify Telegram connection
-  const me = await telegram.getMe();
+  telegram.getMe;
   console.log(`Connected as @${me.username}`);
 
   await telegram.startPolling(async (message) => {
