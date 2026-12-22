@@ -68,7 +68,7 @@ async function main() {
 
       if (text) {
         const result = await gemini.classify(text);
-
+await telegram.sendMessage(chatId, reply.helpText);
         await telegram.sendMessage(
           chatId,
           'تم استلام رسالتك.\nنوع الأمر: ' +
