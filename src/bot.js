@@ -23,8 +23,9 @@ async function main() {
   const me = await telegram.call('getMe');
   console.log(`Connected as @${me.username}`);
 
-  await telegram.startPolling(async (message) => {
-    try {
+  await telegram.startPolling(async (update) => {
+  const message = update.message;
+  if (!message) return;
       const chatId = message.chat.id;
       const text = message.text || '';
 
